@@ -1,0 +1,222 @@
+<?php
+// Chemin: demandes/nouvelle.php (VERSION CORRIGÉE/COMPLÈTE)
+
+session_start();
+
+// Simuler les variables de session si elles n'existent pas pour les tests
+// Assurez-vous que l'utilisateur a ces données après la connexion
+if (!isset($_SESSION['user_id'])) {
+    // Ceci est une simulation si vous n'avez pas de page de connexion.
+    // DANS UNE VRAIE APP, CECI DOIT VENIR D'UNE CONNEXION RÉUSSIE.
+    $_SESSION['user_id'] = 1; 
+    $_SESSION['role'] = 'demandeur';
+    $_SESSION['prenom'] = 'Utilisateur';
+    $_SESSION['nom'] = 'Test';
+    $_SESSION['chef_id'] = 2; // Chef de test
+}
+
+
+if(!isset($_SESSION['user_id']) || $_SESSION['role'] != 'demandeur') {
+    header("Location: ../index.php");
+    exit();
+}
+
+require_once '../config/Database.php';
+require_once '../models/Demande.php';
+
+$database = new Database();
+$db = $database->getConnection();
+
+$success = '';
+$error = '';
+
+// Récupérer les types de besoins
+$query = "SELECT id, libelle FROM types_besoins WHERE actif = 1 ORDER BY libelle";
+$stmt = $db->prepare($query);
+$stmt->execute();
+$types_besoins = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+if($_SERVER['REQUEST_METHOD'] == 'POST') {
+    try {
+        $demande = new Demande($db);
+        $demande->demandeur_id = $_SESSION['user_id'];
+        $demande->type_besoin_id = $_POST['type_besoin_id'] ?? null;
+        $demande->titre = trim($_POST['titre'] ?? '');
+        $demande->description = trim($_POST['description'] ?? '');
+        $demande->urgence = $_POST['urgence'] ?? 'moyenne';
+        
+        // Validation basique
+        if (empty($demande->titre) || empty($demande->description) || empty($demande->type_besoin_id)) {
+            $error = "Veuillez remplir le titre, la description et sélectionner un type de besoin.";
+        }
+        
+        if (empty($error) && $demande->create()) {
+            
+            // Gérer les pièces jointes
+            if(isset($_FILES['pieces_jointes']) && !empty($_FILES['pieces_jointes']['name'][0])) {
+                $upload_dir = '../uploads/';
+                
+                // Créer le dossier s'il n'existe pas
+                if(!is_dir($upload_dir)) {
+                    mkdir($upload_dir, 0777, true);
+                }
+                
+                $total_files = count($_FILES['pieces_jointes']['name']);
+                
+                for($i = 0; $i < $total_files; $i++) {
+                    // Vérifier si le fichier a été correctement téléchargé
+                    if($_FILES['pieces_jointes']['error'][$i] == 0) {
+                        $filename = time() . '_' . $i . '_' . basename($_FILES['pieces_jointes']['name'][$i]);
+                        // Le chemin d'accès DOIT être relatif à l'emplacement de l'exécution (ici, ../uploads/)
+                        $filepath_db = 'uploads/' . $filename; 
+                        $filepath_fs = $upload_dir . $filename; // Chemin complet pour move_uploaded_file
+                        
+                        // Déplacer le fichier du répertoire temporaire
+                        if(move_uploaded_file($_FILES['pieces_jointes']['tmp_name'][$i], $filepath_fs)) {
+                            $query_file = "INSERT INTO pieces_jointes (demande_id, nom_fichier, chemin_fichier, taille, type_mime) 
+                                             VALUES (:demande_id, :nom, :chemin, :taille, :type)";
+                            $stmt_file = $db->prepare($query_file);
+                            $stmt_file->execute([
+                                ':demande_id' => $demande->id,
+                                ':nom' => $_FILES['pieces_jointes']['name'][$i],
+                                ':chemin' => $filepath_db, // Stocker le chemin relatif pour la BDD
+                                ':taille' => $_FILES['pieces_jointes']['size'][$i],
+                                ':type' => $_FILES['pieces_jointes']['type'][$i]
+                            ]);
+                        } else {
+                            // Gérer l'échec du déplacement de fichier si nécessaire
+                            // $error .= " Erreur lors du déplacement du fichier " . $_FILES['pieces_jointes']['name'][$i];
+                        }
+                    }
+                }
+            }
+            
+            // Créer une notification pour le chef si existe
+            if(!empty($_SESSION['chef_id'])) {
+                $query_notif = "INSERT INTO notifications (user_id, demande_id, message, type) 
+                                 VALUES (:user_id, :demande_id, :message, 'nouvelle_demande')";
+                $stmt_notif = $db->prepare($query_notif);
+                $stmt_notif->execute([
+                    ':user_id' => $_SESSION['chef_id'],
+                    ':demande_id' => $demande->id,
+                    ':message' => "Nouvelle demande #" . $demande->id . " de " . $_SESSION['prenom'] . " " . $_SESSION['nom']
+                ]);
+            }
+            
+            $success = "Demande créée avec succès ! Redirection vers le tableau de bord...";
+            header("refresh:2;url=../dashboard.php");
+        } else if (empty($error)) {
+            $error = "Erreur lors de la création de la demande (échec PDO ou validation manquante).";
+        }
+    } catch(Exception $e) {
+        $error = "Erreur fatale : " . $e->getMessage();
+    }
+}
+?>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nouvelle demande - Gestion des Besoins</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    </head>
+<body class="bg-light">
+    <?php include '../includes/navbar.php'; ?>
+
+    <div class="container-fluid">
+        <div class="row">
+            <?php include '../includes/sidebar.php'; ?>
+
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2><i class="bi bi-plus-circle"></i> Nouvelle demande</h2>
+                    <a href="../dashboard.php" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Retour
+                    </a>
+                </div>
+
+                <?php if($success): ?>
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="bi bi-check-circle"></i> <?php echo $success; ?>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                <?php endif; ?>
+
+                <?php if($error): ?>
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="bi bi-exclamation-triangle"></i> <?php echo $error; ?>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                <?php endif; ?>
+
+                <div class="card">
+                    <div class="card-body">
+                        <form method="POST" action="" enctype="multipart/form-data">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="type_besoin_id" class="form-label">Type de besoin *</label>
+                                    <select class="form-select" id="type_besoin_id" name="type_besoin_id" required>
+                                        <option value="">Sélectionnez un type</option>
+                                        <?php foreach($types_besoins as $type): ?>
+                                            <option value="<?php echo $type['id']; ?>"
+                                                <?php echo (isset($_POST['type_besoin_id']) && $_POST['type_besoin_id'] == $type['id']) ? 'selected' : ''; ?>>
+                                                <?php echo htmlspecialchars($type['libelle']); ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="urgence" class="form-label">Urgence *</label>
+                                    <select class="form-select" id="urgence" name="urgence" required>
+                                        <option value="faible" <?php echo (isset($_POST['urgence']) && $_POST['urgence'] == 'faible') ? 'selected' : ''; ?>>Faible</option>
+                                        <option value="moyenne" <?php echo (!isset($_POST['urgence']) || $_POST['urgence'] == 'moyenne') ? 'selected' : ''; ?>>Moyenne</option>
+                                        <option value="urgente" <?php echo (isset($_POST['urgence']) && $_POST['urgence'] == 'urgente') ? 'selected' : ''; ?>>Urgente</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="titre" class="form-label">Titre de la demande *</label>
+                                <input type="text" class="form-control" id="titre" name="titre" 
+                                       placeholder="Ex: Besoin d'un nouvel ordinateur portable" required
+                                       value="<?php echo isset($_POST['titre']) ? htmlspecialchars($_POST['titre']) : ''; ?>">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="description" class="form-label">Description détaillée *</label>
+                                <textarea class="form-control" id="description" name="description" rows="5" 
+                                          placeholder="Décrivez votre besoin en détail..." required><?php echo isset($_POST['description']) ? htmlspecialchars($_POST['description']) : ''; ?></textarea>
+                                <div class="form-text">
+                                    <i class="bi bi-info-circle"></i> Soyez le plus précis possible pour faciliter le traitement de votre demande
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="pieces_jointes" class="form-label">Pièces jointes (optionnel)</label>
+                                <input type="file" class="form-control" id="pieces_jointes" name="pieces_jointes[]" multiple>
+                                <div class="form-text">
+                                    <i class="bi bi-paperclip"></i> Vous pouvez joindre plusieurs fichiers (PDF, images, documents)
+                                </div>
+                            </div>
+
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <a href="../dashboard.php" class="btn btn-secondary">
+                                    <i class="bi bi-x-circle"></i> Annuler
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-circle"></i> Créer la demande
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

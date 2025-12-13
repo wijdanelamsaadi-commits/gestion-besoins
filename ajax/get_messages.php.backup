@@ -1,0 +1,96 @@
+<?php
+session_start();
+header('Content-Type: application/json');
+
+require_once '../config/Database.php';
+require_once '../models/Message.php';
+require_once '../models/Demande.php';
+
+// Vérifier si l'utilisateur est connecté
+if (!isset($_SESSION['user_id'])) {
+    echo json_encode(['success' => false, 'message' => 'Non authentifié']);
+    exit();
+}
+
+// Vérifier la méthode GET
+if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+    echo json_encode(['success' => false, 'message' => 'Méthode non autorisée']);
+    exit();
+}
+
+try {
+    // ✅ CORRECTION: Utiliser getInstance() au lieu de new Database()
+    $database = Database::getInstance();
+    $db = $database->getConnection();
+    
+    $messageModel = new Message($db);
+    $demandeModel = new Demande($db);
+    
+    // Récupérer l'ID de la demande
+    $demande_id = isset($_GET['demande_id']) ? intval($_GET['demande_id']) : 0;
+    
+    // Validation
+    if ($demande_id === 0) {
+        echo json_encode(['success' => false, 'message' => 'ID demande invalide']);
+        exit();
+    }
+    
+    // ✅ CORRECTION: Vérifier que la demande existe
+    $demande = $demandeModel->getById($demande_id);
+    if (!$demande) {
+        echo json_encode(['success' => false, 'message' => 'Demande introuvable']);
+        exit();
+    }
+    
+    // Vérifier les permissions
+    $user_id = $_SESSION['user_id'];
+    $user_role = $_SESSION['role'];
+    
+    $canView = false;
+    if ($user_role === 'admin' || 
+        $demande['user_id'] == $user_id || 
+        ($user_role === 'validateur' && $demande['statut'] !== 'rejetée' && $demande['statut'] !== 'traitée')) {
+        $canView = true;
+    }
+    
+    if (!$canView) {
+        echo json_encode(['success' => false, 'message' => 'Permission refusée']);
+        exit();
+    }
+    
+    // Récupérer les messages
+    $messages = $messageModel->getMessagesByDemande($demande_id);
+    
+    // Marquer les messages comme lus pour l'utilisateur actuel
+    $messageModel->markAllAsReadForUser($demande_id, $user_id);
+    
+    // Formatter les messages pour le JSON
+    $formatted_messages = [];
+    foreach ($messages as $msg) {
+        $formatted_messages[] = [
+            'id' => $msg['id'],
+            'demande_id' => $msg['demande_id'],
+            'expediteur_id' => $msg['expediteur_id'],
+            'expediteur_nom' => $msg['expediteur_nom'],
+            'expediteur_email' => $msg['expediteur_email'],
+            'destinataire_id' => $msg['destinataire_id'],
+            'destinataire_nom' => $msg['destinataire_nom'],
+            'destinataire_email' => $msg['destinataire_email'],
+            'message' => $msg['message'],
+            'piece_jointe' => $msg['piece_jointe'],
+            'lu' => (bool)$msg['lu'],
+            'date_envoi' => $msg['date_envoi']
+        ];
+    }
+    
+    echo json_encode([
+        'success' => true,
+        'messages' => $formatted_messages,
+        'total' => count($formatted_messages)
+    ]);
+    
+} catch (Exception $e) {
+    error_log("Erreur get_messages.php: " . $e->getMessage());
+    echo json_encode(['success' => false, 'message' => 'Erreur serveur: ' . $e->getMessage()]);
+}
+?>

@@ -1,0 +1,1009 @@
+/* ==============================================
+   TECNOVA DIGITAL SOLUTIONS - STYLE COMPLET
+   Palette: Rose Poudré + Beige Crème
+   Design: Moderne, Épuré, Cartes Arrondies
+   ============================================== */
+
+/* === VARIABLES === */
+:root {
+    /* Couleurs principales - Selon maquette Tecnova */
+    --primary: #C07B7B;
+    --primary-light: #D89A9A;
+    --primary-dark: #A86565;
+    
+    --beige: #E8DDD1;
+    --beige-dark: #DFD3C7;
+    --beige-darker: #D4C5B5;
+    
+    /* Couleurs de statut */
+    --success: #10B981;
+    --warning: #F59E0B;
+    --danger: #EF4444;
+    --info: #8B5CF6;
+    
+    /* Nuances de gris */
+    --gray-50: #F9FAFB;
+    --gray-100: #F3F4F6;
+    --gray-200: #E5E7EB;
+    --gray-300: #D1D5DB;
+    --gray-400: #9CA3AF;
+    --gray-500: #6B7280;
+    --gray-600: #4B5563;
+    --gray-700: #374151;
+    --gray-800: #1F2937;
+    --gray-900: #111827;
+    
+    /* Ombres */
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    
+    /* Espacements */
+    --spacing-xs: 0.5rem;
+    --spacing-sm: 1rem;
+    --spacing-md: 1.5rem;
+    --spacing-lg: 2rem;
+    --spacing-xl: 3rem;
+    
+    /* Bordures */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --radius-full: 9999px;
+    
+    /* Transitions */
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* === RESET & BASE === */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body.tecnova-body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background-color: var(--beige);
+    color: var(--gray-800);
+    line-height: 1.6;
+    font-size: 16px;
+    overflow-x: hidden;
+}
+
+/* === NAVBAR === */
+.tecnova-navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 80px;
+    background: var(--beige);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+}
+
+.tecnova-navbar-container {
+    width: 100%;
+    max-width: 100%;
+    padding: 0 var(--spacing-md);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.tecnova-navbar-left {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+.tecnova-menu-toggle {
+    width: 40px;
+    height: 40px;
+    border: none;
+    background: transparent;
+    border-radius: var(--radius-sm);
+    color: var(--primary);
+    font-size: 1.5rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+}
+
+.tecnova-menu-toggle:hover {
+    background: var(--beige);
+    transform: scale(1.05);
+}
+
+.tecnova-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.tecnova-logo-icon {
+    width: 60px;
+    height: 60px;
+    background: transparent;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.tecnova-logo-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.tecnova-logo-text {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: -0.5px;
+    text-transform: uppercase;
+}
+
+.tecnova-navbar-right {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+.tecnova-user-info {
+    text-align: right;
+    color: var(--gray-700);
+}
+
+.tecnova-user-name {
+    display: block;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--gray-800);
+}
+
+.tecnova-user-role {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--gray-500);
+}
+
+.tecnova-user-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: var(--radius-full);
+    background: white;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1rem;
+    border: 3px solid var(--primary-light);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+}
+
+.tecnova-user-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* === SIDEBAR === */
+.tecnova-sidebar {
+    position: fixed;
+    top: 80px;
+    left: -320px;
+    width: 320px;
+    height: calc(100vh - 80px);
+    background: white;
+    box-shadow: var(--shadow-xl);
+    z-index: 999;
+    transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow-y: auto;
+}
+
+.tecnova-sidebar.active {
+    left: 0;
+}
+
+.tecnova-sidebar-header {
+    padding: var(--spacing-md);
+    border-bottom: 1px solid var(--gray-200);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.tecnova-sidebar-header h3 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--gray-800);
+    margin: 0;
+}
+
+.tecnova-sidebar-close {
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: var(--gray-100);
+    border-radius: var(--radius-sm);
+    color: var(--gray-600);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+}
+
+.tecnova-sidebar-close:hover {
+    background: var(--gray-200);
+    color: var(--gray-800);
+}
+
+.tecnova-sidebar-nav {
+    padding: var(--spacing-sm);
+}
+
+.tecnova-sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: 0.875rem var(--spacing-md);
+    margin-bottom: 0.5rem;
+    border-radius: var(--radius-md);
+    color: var(--gray-700);
+    text-decoration: none;
+    font-weight: 500;
+    transition: var(--transition);
+}
+
+.tecnova-sidebar-link:hover {
+    background: var(--beige);
+    color: var(--primary);
+    transform: translateX(5px);
+}
+
+.tecnova-sidebar-link.active {
+    background: var(--primary);
+    color: white;
+}
+
+.tecnova-sidebar-link i {
+    font-size: 1.3rem;
+    width: 24px;
+}
+
+.tecnova-sidebar-link-danger {
+    color: var(--danger);
+}
+
+.tecnova-sidebar-link-danger:hover {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--danger);
+}
+
+.tecnova-sidebar-divider {
+    height: 1px;
+    background: var(--gray-200);
+    margin: var(--spacing-md) 0;
+}
+
+/* === OVERLAY === */
+.tecnova-overlay {
+    position: fixed;
+    top: 80px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 998;
+    opacity: 0;
+    visibility: hidden;
+    transition: var(--transition);
+}
+
+.tecnova-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* === MAIN CONTENT === */
+.tecnova-main {
+    margin-top: 80px;
+    padding: var(--spacing-lg);
+    min-height: calc(100vh - 80px);
+}
+
+.tecnova-container {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* === PAGE HEADER === */
+.tecnova-page-header {
+    margin-bottom: var(--spacing-lg);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--spacing-md);
+}
+
+.tecnova-page-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.tecnova-page-subtitle {
+    font-size: 1rem;
+    color: var(--gray-600);
+    margin: 0;
+    line-height: 1.8;
+}
+
+/* === BADGES === */
+.tecnova-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.375rem 0.875rem;
+    border-radius: var(--radius-full);
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.tecnova-badge-sm {
+    padding: 0.25rem 0.625rem;
+    font-size: 0.75rem;
+}
+
+.tecnova-badge-primary {
+    background: var(--primary);
+    color: white;
+}
+
+.tecnova-badge-secondary {
+    background: var(--gray-200);
+    color: var(--gray-700);
+}
+
+.tecnova-badge-success {
+    background: var(--success);
+    color: white;
+}
+
+.tecnova-badge-warning {
+    background: var(--warning);
+    color: white;
+}
+
+.tecnova-badge-danger {
+    background: var(--danger);
+    color: white;
+}
+
+.tecnova-badge-info {
+    background: var(--info);
+    color: white;
+}
+
+/* Badges d'urgence */
+.tecnova-badge-urgence-normale {
+    background: #E5E7EB;
+    color: #4B5563;
+}
+
+.tecnova-badge-urgence-moyenne {
+    background: #FEF3C7;
+    color: #92400E;
+}
+
+.tecnova-badge-urgence-urgente {
+    background: #FEE2E2;
+    color: #991B1B;
+    animation: pulse 2s infinite;
+}
+
+/* Badges de statut personnalisés selon maquette */
+.tecnova-badge-statut-metame {
+    background: #FEF3C7;
+    color: #92400E;
+}
+
+.tecnova-badge-statut-moyenne {
+    background: #A7D4A7;
+    color: #166534;
+}
+
+.tecnova-badge-statut-naissance {
+    background: #BFDBFE;
+    color: #1E40AF;
+}
+
+.tecnova-badge-statut-cremated {
+    background: #D1FAE5;
+    color: #065F46;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+/* === ALERTS === */
+.tecnova-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-md);
+    padding: var(--spacing-md);
+    border-radius: var(--radius-lg);
+    margin-bottom: var(--spacing-md);
+    box-shadow: var(--shadow);
+    position: relative;
+}
+
+.tecnova-alert i {
+    font-size: 1.5rem;
+    margin-top: 0.25rem;
+}
+
+.tecnova-alert strong {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-weight: 700;
+}
+
+.tecnova-alert p {
+    margin: 0;
+    line-height: 1.6;
+}
+
+.tecnova-alert-success {
+    background: #F0FDF4;
+    border-left: 4px solid var(--success);
+    color: #166534;
+}
+
+.tecnova-alert-success i {
+    color: var(--success);
+}
+
+.tecnova-alert-error {
+    background: #FEF2F2;
+    border-left: 4px solid var(--danger);
+    color: #991B1B;
+}
+
+.tecnova-alert-error i {
+    color: var(--danger);
+}
+
+.tecnova-alert-warning {
+    background: #FFFBEB;
+    border-left: 4px solid var(--warning);
+    color: #92400E;
+}
+
+.tecnova-alert-warning i {
+    color: var(--warning);
+}
+
+.tecnova-alert-close {
+    position: absolute;
+    top: var(--spacing-md);
+    right: var(--spacing-md);
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: inherit;
+    opacity: 0.6;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.tecnova-alert-close:hover {
+    opacity: 1;
+}
+
+.tecnova-link {
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: none;
+    transition: var(--transition);
+}
+
+.tecnova-link:hover {
+    color: var(--primary-dark);
+    text-decoration: underline;
+}
+
+/* === STATS GRID === */
+.tecnova-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-lg);
+}
+
+.tecnova-stat-card {
+    background: white;
+    padding: var(--spacing-md);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+}
+
+.tecnova-stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-xl);
+}
+
+.tecnova-stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+}
+
+.tecnova-stat-card.tecnova-stat-primary::before {
+    background: var(--primary);
+}
+
+.tecnova-stat-card.tecnova-stat-warning::before {
+    background: var(--warning);
+}
+
+.tecnova-stat-card.tecnova-stat-success::before {
+    background: var(--success);
+}
+
+.tecnova-stat-card.tecnova-stat-danger::before {
+    background: var(--danger);
+}
+
+.tecnova-stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    margin-bottom: var(--spacing-md);
+    background: var(--beige);
+}
+
+.tecnova-stat-primary .tecnova-stat-icon {
+    color: var(--primary);
+}
+
+.tecnova-stat-warning .tecnova-stat-icon {
+    color: var(--warning);
+}
+
+.tecnova-stat-success .tecnova-stat-icon {
+    color: var(--success);
+}
+
+.tecnova-stat-danger .tecnova-stat-icon {
+    color: var(--danger);
+}
+
+.tecnova-stat-content h3 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin: 0 0 0.25rem 0;
+    line-height: 1;
+}
+
+.tecnova-stat-content p {
+    font-size: 0.95rem;
+    color: var(--gray-600);
+    margin: 0;
+    font-weight: 500;
+}
+
+.tecnova-stat-progress {
+    margin-top: var(--spacing-md);
+    height: 6px;
+    background: var(--gray-200);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+}
+
+.tecnova-progress-bar {
+    height: 100%;
+    border-radius: var(--radius-full);
+    transition: width 1s ease;
+}
+
+.tecnova-stat-primary .tecnova-progress-bar {
+    background: var(--primary);
+}
+
+.tecnova-stat-warning .tecnova-progress-bar {
+    background: var(--warning);
+}
+
+.tecnova-stat-success .tecnova-progress-bar {
+    background: var(--success);
+}
+
+.tecnova-stat-danger .tecnova-progress-bar {
+    background: var(--danger);
+}
+
+/* === SECONDARY STATS === */
+.tecnova-secondary-stats {
+    display: none; /* Masquer les stats secondaires */
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-lg);
+}
+
+.tecnova-secondary-stat {
+    padding: var(--spacing-md);
+    border-radius: var(--radius-lg);
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    box-shadow: var(--shadow-lg);
+    transition: var(--transition);
+}
+
+.tecnova-secondary-stat:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-xl);
+}
+
+.tecnova-secondary-stat i {
+    font-size: 2.5rem;
+    opacity: 0.9;
+}
+
+.tecnova-secondary-stat small {
+    display: block;
+    opacity: 0.9;
+    font-size: 0.875rem;
+    margin-bottom: 0.25rem;
+}
+
+.tecnova-secondary-stat h3 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0;
+    line-height: 1;
+}
+
+.tecnova-secondary-stat-today {
+    background: linear-gradient(135deg, #A8C5E3 0%, #B5D0E8 100%);
+}
+
+.tecnova-secondary-stat-week {
+    background: linear-gradient(135deg, #D4A5C8 0%, #E0B5D4 100%);
+}
+
+.tecnova-secondary-stat-urgent {
+    background: linear-gradient(135deg, #E8B4B4 0%, #F0C4C4 100%);
+}
+
+/* === CARD === */
+.tecnova-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    margin-bottom: var(--spacing-lg);
+}
+
+.tecnova-card-header {
+    padding: var(--spacing-md);
+    border-bottom: 1px solid var(--gray-200);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--beige-dark);
+}
+
+.tecnova-card-header h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin: 0 0 0.25rem 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.tecnova-card-header h2 i {
+    color: var(--primary);
+}
+
+.tecnova-card-header p {
+    font-size: 0.875rem;
+    color: var(--gray-600);
+    margin: 0;
+}
+
+.tecnova-card-body {
+    padding: var(--spacing-md);
+}
+
+/* === TABLE === */
+.tecnova-table-responsive {
+    overflow-x: auto;
+}
+
+.tecnova-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.tecnova-table thead {
+    background: var(--gray-50);
+    border-bottom: 2px solid var(--gray-200);
+}
+
+.tecnova-table th {
+    padding: var(--spacing-sm) var(--spacing-md);
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.8rem;
+    color: var(--gray-600);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.tecnova-table tbody tr {
+    border-bottom: 1px solid var(--gray-200);
+    transition: var(--transition);
+}
+
+.tecnova-table tbody tr:hover {
+    background: var(--gray-50);
+}
+
+.tecnova-table td {
+    padding: var(--spacing-md);
+    font-size: 0.95rem;
+    color: var(--gray-700);
+    vertical-align: middle;
+}
+
+.tecnova-text-primary {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.tecnova-text-muted {
+    color: var(--gray-500);
+}
+
+.tecnova-text-truncate {
+    max-width: 250px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* === BUTTONS === */
+.tecnova-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: var(--transition);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.tecnova-btn-create {
+    background: var(--primary);
+    color: white;
+    box-shadow: var(--shadow);
+    font-size: 1rem;
+    padding: 0.875rem 1.75rem;
+}
+
+.tecnova-btn-create:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.tecnova-btn-create i {
+    font-size: 1.1rem;
+}
+
+.tecnova-btn-primary {
+    background: var(--primary);
+    color: white;
+    box-shadow: var(--shadow);
+}
+
+.tecnova-btn-primary:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.tecnova-btn-secondary {
+    background: var(--beige-darker);
+    color: var(--gray-800);
+}
+
+.tecnova-btn-secondary:hover {
+    background: var(--gray-300);
+}
+
+/* === ICON BUTTONS === */
+.tecnova-action-buttons {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.tecnova-btn-icon {
+    width: 38px;
+    height: 38px;
+    border: 2px solid currentColor;
+    border-radius: var(--radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: var(--transition);
+    text-decoration: none;
+    font-size: 1rem;
+}
+
+.tecnova-btn-icon-primary {
+    color: var(--primary);
+    background: rgba(231, 84, 128, 0.1);
+}
+
+.tecnova-btn-icon-primary:hover {
+    background: var(--primary);
+    color: white;
+}
+
+.tecnova-btn-icon-success {
+    color: var(--success);
+    background: rgba(16, 185, 129, 0.1);
+}
+
+.tecnova-btn-icon-success:hover {
+    background: var(--success);
+    color: white;
+}
+
+.tecnova-btn-icon-info {
+    color: var(--info);
+    background: rgba(139, 92, 246, 0.1);
+}
+
+.tecnova-btn-icon-info:hover {
+    background: var(--info);
+    color: white;
+}
+
+/* === EMPTY STATE === */
+.tecnova-empty-state {
+    text-align: center;
+    padding: var(--spacing-xl) var(--spacing-md);
+}
+
+.tecnova-empty-state i {
+    font-size: 4rem;
+    color: var(--gray-400);
+    margin-bottom: var(--spacing-md);
+}
+
+.tecnova-empty-state h3 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--gray-600);
+    margin-bottom: 0.5rem;
+}
+
+.tecnova-empty-state p {
+    color: var(--gray-500);
+    font-size: 0.95rem;
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 768px) {
+    .tecnova-navbar-container {
+        padding: 0 var(--spacing-sm);
+    }
+    
+    .tecnova-logo-text {
+        display: none;
+    }
+    
+    .tecnova-user-info {
+        display: none;
+    }
+    
+    .tecnova-main {
+        padding: var(--spacing-sm);
+    }
+    
+    .tecnova-page-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .tecnova-page-title {
+        font-size: 1.5rem;
+    }
+    
+    .tecnova-btn-create {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .tecnova-stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .tecnova-secondary-stats {
+        grid-template-columns: 1fr;
+    }
+    
+    .tecnova-card-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--spacing-sm);
+    }
+    
+    .tecnova-table {
+        font-size: 0.875rem;
+    }
+    
+    .tecnova-table th,
+    .tecnova-table td {
+        padding: var(--spacing-xs);
+    }
+}
+
+@media (max-width: 480px) {
+    .tecnova-user-avatar {
+        width: 36px;
+        height: 36px;
+        font-size: 0.85rem;
+    }
+    
+    .tecnova-menu-toggle {
+        width: 36px;
+        height: 36px;
+        font-size: 1.3rem;
+    }
+}

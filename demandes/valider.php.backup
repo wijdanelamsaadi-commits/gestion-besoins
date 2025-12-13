@@ -1,0 +1,183 @@
+<?php
+// Chemin: demandes/valider.php
+
+session_start();
+if(!isset($_SESSION['user_id']) || $_SESSION['role'] != 'validateur') {
+    header("Location: ../index.php");
+    exit();
+}
+
+require_once '../config/Database.php';
+require_once '../models/Demande.php';
+require_once '../models/Validation.php';
+
+$database = new Database();
+$db = $database->getConnection();
+
+if(!isset($_GET['id'])) {
+    header("Location: ../a_valider.php");
+    exit();
+}
+
+$demande = new Demande($db);
+$demande->id = $_GET['id'];
+$demande_data = $demande->readOne();
+
+if(!$demande_data || $demande_data['statut'] != 'en_attente') {
+    $_SESSION['error'] = "Demande introuvable ou déjà traitée.";
+    header("Location: ../a_valider.php");
+    exit();
+}
+
+$success = '';
+$error = '';
+
+if($_SERVER['REQUEST_METHOD'] == 'POST') {
+    $validation = new Validation($db);
+    $validation->demande_id = $_GET['id'];
+    $validation->validateur_id = $_SESSION['user_id'];
+    $validation->decision = 'approuvee';
+    $validation->commentaire = trim($_POST['commentaire']);
+
+    if($validation->validationExists($_GET['id'], $_SESSION['user_id'])) {
+        $error = "Vous avez déjà traité cette demande.";
+    } elseif(!$validation->create()) {
+        $error = "Erreur lors de la validation de la demande.";
+    } else {
+        $_SESSION['success'] = "Demande validée avec succès !";
+        header("Location: ../a_valider.php");
+        exit();
+    }
+}
+?>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valider la demande - Gestion des Besoins</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+</head>
+<body class="bg-light">
+    <?php include '../includes/navbar.php'; ?>
+    <div class="container-fluid">
+        <div class="row">
+            <?php include '../includes/sidebar.php'; ?>
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+                <div class="mb-4">
+                    <a href="../a_valider.php" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Retour à la liste
+                    </a>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-8 mx-auto">
+                        <div class="card border-success">
+                            <div class="card-header bg-success text-white">
+                                <h5 class="mb-0">
+                                    <i class="bi bi-check-circle"></i> Valider la demande #<?php echo $demande_data['id']; ?>
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <?php if($error): ?>
+                                <div class="alert alert-danger">
+                                    <i class="bi bi-exclamation-triangle"></i> <?php echo $error; ?>
+                                </div>
+                                <?php endif; ?>
+
+                                <?php if($success): ?>
+                                <div class="alert alert-success">
+                                    <i class="bi bi-check-circle"></i> <?php echo $success; ?>
+                                </div>
+                                <?php endif; ?>
+
+                                <!-- Informations de la demande -->
+                                <div class="bg-light p-3 rounded mb-4">
+                                    <h6 class="text-muted mb-3">Informations de la demande :</h6>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-2">
+                                            <strong>Titre :</strong><br>
+                                            <?php echo htmlspecialchars($demande_data['titre']); ?>
+                                        </div>
+                                        <div class="col-md-6 mb-2">
+                                            <strong>Type :</strong><br>
+                                            <span class="badge bg-secondary"><?php echo htmlspecialchars($demande_data['type_besoin']); ?></span>
+                                        </div>
+                                        <div class="col-md-6 mb-2">
+                                            <strong>Demandeur :</strong><br>
+                                            <i class="bi bi-person"></i> <?php echo htmlspecialchars($demande_data['demandeur_prenom'] . ' ' . $demande_data['demandeur_nom']); ?>
+                                        </div>
+                                        <div class="col-md-6 mb-2">
+                                            <strong>Service :</strong><br>
+                                            <i class="bi bi-building"></i> <?php echo htmlspecialchars($demande_data['service']); ?>
+                                        </div>
+                                        <div class="col-md-6 mb-2">
+                                            <strong>Urgence :</strong><br>
+                                            <span class="badge badge-urgence-<?php echo $demande_data['urgence']; ?>">
+                                                <i class="bi bi-exclamation-triangle"></i> <?php echo ucfirst($demande_data['urgence']); ?>
+                                            </span>
+                                        </div>
+                                        <div class="col-md-6 mb-2">
+                                            <strong>Date de création :</strong><br>
+                                            <i class="bi bi-calendar"></i> <?php echo date('d/m/Y à H:i', strtotime($demande_data['date_creation'])); ?>
+                                        </div>
+                                        <div class="col-12 mt-2">
+                                            <strong>Description :</strong><br>
+                                            <p class="mb-0 mt-1"><?php echo nl2br(htmlspecialchars($demande_data['description'])); ?></p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="alert alert-info">
+                                    <i class="bi bi-info-circle"></i>
+                                    En validant cette demande, elle sera transmise au service concerné pour traitement. Le demandeur sera notifié de votre décision.
+                                </div>
+
+                                <form method="POST" action="">
+                                    <div class="mb-3">
+                                        <label for="commentaire" class="form-label">
+                                            <strong>Commentaire (optionnel)</strong>
+                                        </label>
+                                        <textarea 
+                                            class="form-control" 
+                                            id="commentaire" 
+                                            name="commentaire" 
+                                            rows="4"
+                                            placeholder="Ajoutez un commentaire ou des instructions complémentaires..."><?php echo isset($_POST['commentaire']) ? htmlspecialchars($_POST['commentaire']) : ''; ?></textarea>
+                                        <div class="form-text">
+                                            Vous pouvez ajouter des précisions ou des recommandations pour le traitement de la demande.
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <a href="../a_valider.php" class="btn btn-secondary">
+                                                <i class="bi bi-x"></i> Annuler
+                                            </a>
+                                            <a href="rejeter.php?id=<?php echo $demande_data['id']; ?>" class="btn btn-outline-danger ms-2">
+                                                <i class="bi bi-x-circle"></i> Rejeter cette demande
+                                            </a>
+                                        </div>
+                                        <button type="submit" class="btn btn-success btn-lg">
+                                            <i class="bi bi-check-circle"></i> Valider la demande
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <style>
+        .badge-urgence-faible { background-color: #28a745; }
+        .badge-urgence-moyenne { background-color: #ffc107; color: #000; }
+        .badge-urgence-urgente { background-color: #dc3545; }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
