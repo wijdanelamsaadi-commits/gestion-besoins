@@ -4,6 +4,8 @@
 CREATE DATABASE IF NOT EXISTS gestion_besoins CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE gestion_besoins;
 
+-- Provision the first administrator with scripts/create-admin.php after importing this schema.
+
 -- Table utilisateurs
 CREATE TABLE users (
     id INT PRIMARY KEY AUTO_INCREMENT,
@@ -103,11 +105,4 @@ INSERT INTO types_besoins (libelle, description) VALUES
 
 -- Insertion d'un administrateur par défaut
 -- Mot de passe: admin123 (hashé)
-INSERT INTO users (nom, prenom, email, mot_de_passe, role, service) VALUES
-('Admin', 'Système', 'admin@entreprise.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin', 'Direction');
-
 -- Insertion de quelques utilisateurs de test
-INSERT INTO users (nom, prenom, email, mot_de_passe, role, service, chef_id) VALUES
-('Dupont', 'Jean', 'jean.dupont@entreprise.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'validateur', 'RH', 1),
-('Martin', 'Marie', 'marie.martin@entreprise.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'demandeur', 'RH', 2),
-('Bernard', 'Pierre', 'pierre.bernard@entreprise.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'demandeur', 'IT', 2);
